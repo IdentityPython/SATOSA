@@ -110,6 +110,34 @@ class TestLdapAttributeStore:
                     response_attr = response.attributes[internal_attr]
                     assert(ldap_value in response_attr)
 
+    def test_no_matching_record(self, ldap_attribute_store):
+        # A user that is not in the directory must not break the flow and no
+        # attribute is added from LDAP.
+        response = InternalData(auth_info=AuthenticationInformation())
+        response.attributes = {'uid': ['unknown_user']}
+
+        context = Context()
+        context.state = dict()
+
+        ldap_attribute_store.process(context, response)
+
+        ldap_to_internal_map = (self.ldap_attribute_store_config['default']
+                                ['ldap_to_internal_map'])
+        assert not set(ldap_to_internal_map.values()) & set(response.attributes)
+
+    def test_no_search_filter_value(self, ldap_attribute_store):
+        # None of the configured input attributes is present, so there is no
+        # value to search for and no LDAP query is made.
+        response = InternalData(auth_info=AuthenticationInformation())
+        response.attributes = {}
+
+        context = Context()
+        context.state = dict()
+
+        ldap_attribute_store.process(context, response)
+
+        assert response.attributes == {}
+
     @pytest.mark.parametrize(
         'config,connection_attributes',
         [

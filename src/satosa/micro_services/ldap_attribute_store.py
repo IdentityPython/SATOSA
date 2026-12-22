@@ -483,6 +483,7 @@ class LdapAttributeStore(ResponseMicroService):
         # the ordered # list of search filter values will be the record used.
         record = None
         results = None
+        responses = []
         exp_msg = None
 
         connection = config["connection"]
